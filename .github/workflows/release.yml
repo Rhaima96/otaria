@@ -1,7 +1,8 @@
 # Builds Otaria for macOS (one universal app: Apple Silicon + Intel), Windows and Linux, and attaches the installers
 # to a draft release in the public repo Rhaima96/otaria-releases (this repo is private, and the in-app updater
 # cannot download assets from a private repo). Runs on a version tag (git tag v0.1.0 && git push origin v0.1.0)
-# or by hand. Publishing the draft makes it the update offered by the app (latest.json).
+# or by hand. Before tagging, write the version's changes in RELEASE_NOTES.md (release text and update window).
+# Publishing the draft makes it the update offered by the app (latest.json).
 # Secrets: RELEASES_TOKEN (fine-grained PAT, Contents read/write on otaria-releases only),
 # TAURI_SIGNING_PRIVATE_KEY and TAURI_SIGNING_PRIVATE_KEY_PASSWORD (update signing key, `npx tauri signer generate`).
 # macOS: signed and notarized (APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY,
@@ -70,6 +71,13 @@ jobs:
           APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
         run: printf '%s' "$APPLE_API_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
 
+      # Release text and the update window's notes (latest.json) come from RELEASE_NOTES.md: edit it before tagging.
+      - name: Release notes
+        id: notes
+        shell: bash
+        run: |
+          { echo 'body<<EOF_NOTES'; cat RELEASE_NOTES.md; echo 'EOF_NOTES'; } >> "$GITHUB_OUTPUT"
+
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.RELEASES_TOKEN }}
@@ -90,9 +98,7 @@ jobs:
           releaseCommitish: main
           tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
           releaseName: Otaria ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
-          releaseBody: |
-            macOS: signed and notarized.
-            Windows: not signed yet; if SmartScreen warns, choose "More info" then "Run anyway".
+          releaseBody: ${{ steps.notes.outputs.body }}
           releaseDraft: true
           prerelease: false
           # Updater bundles (.app.tar.gz, .msi/.exe, .AppImage + .sig) only in CI, where the signing key exists:
