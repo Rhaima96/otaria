@@ -60,3 +60,35 @@ Lists the binary log files and their events (position, type, server, details). T
 **Plugins** lists the server's plugins with their type, status, maturity and library. On MariaDB, plugins whose library is already on the server can be installed with one click (**Not installed only** shows them). On MySQL, type the plugin's name and its library file. Installed plugins stay installed after a restart.
 
 **Engines** lists storage engines and whether they support transactions, XA and savepoints. MyRocks, Spider, CONNECT and ColumnStore appear once their plugin is installed.
+
+## Space and indexes
+
+**Sizes** lists the tables of one database (or of all of them), largest first: estimated rows, data, indexes, free space (reclaimed by `OPTIMIZE TABLE`) and total.
+
+![Table sizes, largest first](images/table-sizes.png)
+
+**Index health** lists, per table:
+
+- **Duplicate** indexes (same columns as another one) and **covered** ones (a plain index whose columns start a longer index).
+- **Never used** indexes: rows read through each index come from MariaDB's user statistics (`userstat`). **Turn on…** opens `SET GLOBAL userstat = ON` in the editor; counts start from then and reset at restart. Let the application run a while before trusting them.
+- Indexes **needed by a foreign key**, and unique ones, are never suggested for removal.
+
+![Index health: duplicate, covered and never used indexes](images/index-health.png)
+
+**Ignore…** opens `ALTER TABLE … ALTER INDEX … IGNORED` in the editor: the index stays up to date, but the optimizer stops using it. If nothing slows down, **Drop…** opens the `DROP INDEX`; otherwise undo with `NOT IGNORED`. Nothing runs until you run it.
+
+On MySQL, read counts are not available (no `userstat`), duplicates are still listed, and **Ignore…** uses `INVISIBLE` (MySQL 8).
+
+## Diagnostics
+
+**Slow queries** reads the slow query log when it is written to the `mysql.slow_log` table: the 500 slowest statements with their time, lock time, rows sent and rows examined (in orange when far more rows are examined than sent: often a missing index). **Analyze…** opens the statement in the editor, on its database, ready for **Analyze**. If the log is off or written only to a file, **Turn on…** opens the statements that write it to the table too and record statements slower than 1 second.
+
+![Slow queries, slowest first](images/slow-queries.png)
+
+**Last deadlock** shows the latest deadlock InnoDB detected since the server started (needs `PROCESS`): each transaction's statement, the lock it was waiting for, the lock in its way, and which one was rolled back. **Full InnoDB report** shows the raw text. Set `innodb_print_all_deadlocks = ON` to keep every deadlock in the error log.
+
+![The latest deadlock, transaction by transaction](images/last-deadlock.png)
+
+**Events** shows whether the event scheduler is on (if it is off, no event runs, even enabled ones), and every event with its schedule and last run. **Turn on…**, **Enable…** and **Disable…** open their statement in the editor.
+
+![Scheduled events and the scheduler state](images/events.png)

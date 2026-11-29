@@ -8,7 +8,7 @@ import ErrorLine from "@/components/ErrorLine.vue";
 import { api, toAppError, type AppError, type BinlogEvent, type BinlogState } from "@/lib/api";
 import { transactions, type Txn } from "@/lib/binlog";
 import { theme } from "@/lib/grid";
-import { cn } from "@/lib/utils";
+import { cn, formatBytes } from "@/lib/utils";
 
 /** Binary log reader (MariaDB only): files on the left, events of the chosen file, one page at a time. */
 // active: unused here, passed to every server screen (the polling ones pause when hidden).
@@ -162,10 +162,7 @@ const colDefs = computed<ColDef<BinlogEvent>[]>(() => [
   { field: "info", headerName: t("binlog.info"), flex: 1, tooltipField: "info" },
 ]);
 
-const size = (n: number) => {
-  const mb = n >= 1024 * 1024;
-  return new Intl.NumberFormat(locale.value, { style: "unit", unit: mb ? "megabyte" : "kilobyte", maximumFractionDigits: 1 }).format(n / (mb ? 1024 * 1024 : 1024));
-};
+const size = (n: number) => formatBytes(n, locale.value);
 // Event that carries the statement behind row events (MySQL writes it only with binlog_rows_query_log_events=ON).
 const rowsEvent = props.mariadb ? "Annotate_rows" : "Rows_query";
 const btn = "flex h-6 items-center gap-1 rounded-sm px-2 text-muted-foreground hover:bg-secondary hover:text-foreground disabled:opacity-50";

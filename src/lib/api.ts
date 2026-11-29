@@ -395,6 +395,96 @@ export interface Engine {
   savepoints: boolean;
 }
 
+export interface SlowQuery {
+  start: string;
+  userHost: string;
+  /** Seconds. */
+  queryTime: number;
+  lockTime: number;
+  rowsSent: number;
+  rowsExamined: number;
+  db: string;
+  sql: string;
+}
+
+export interface SlowLog {
+  enabled: boolean;
+  /** log_output: FILE, TABLE, NONE or a mix. */
+  output: string;
+  longQueryTime: number;
+  queries: SlowQuery[];
+  turnOnSql: string;
+}
+
+export interface DeadlockTrx {
+  number: number;
+  threadId: number | null;
+  query: string;
+  waitingFor: string | null;
+  /** A lock this transaction holds (MySQL). */
+  holds: string | null;
+  /** The other transaction's lock in the way (MariaDB). */
+  blockedBy: string | null;
+}
+
+export interface Deadlock {
+  when: string;
+  transactions: DeadlockTrx[];
+  rolledBack: number | null;
+  raw: string;
+}
+
+export interface ScheduledEvent {
+  schema: string;
+  name: string;
+  /** ENABLED | DISABLED | SLAVESIDE_DISABLED */
+  status: string;
+  executeAt: string | null;
+  every: string | null;
+  starts: string | null;
+  ends: string | null;
+  lastExecuted: string | null;
+}
+
+export interface Events {
+  /** ON | OFF | DISABLED */
+  scheduler: string;
+  events: ScheduledEvent[];
+}
+
+export interface TableSize {
+  schema: string;
+  name: string;
+  engine: string | null;
+  /** Estimate from the engine. */
+  rows: number;
+  data: number;
+  index: number;
+  free: number;
+}
+
+export interface IndexHealth {
+  schema: string;
+  table: string;
+  name: string;
+  unique: boolean;
+  kind: string;
+  columns: string[];
+  ignored: boolean;
+  /** The only index a foreign key can use: the server refuses to drop it. */
+  fk: boolean;
+  /** null: unknown (userstat off, MySQL). */
+  rowsRead: number | null;
+  coveredBy: string | null;
+}
+
+export interface Health {
+  /** MariaDB userstat; null on MySQL. */
+  userstat: boolean | null;
+  canIgnore: boolean;
+  indexes: IndexHealth[];
+}
+
 export interface Plugin {
   name: string;
   kind: string;
@@ -630,6 +720,14 @@ export const api = {
   binlogPurge: (sessionId: string, file: string) => invoke<void>("binlog_purge", { sessionId, file }),
   binlogFlashback: (sessionId: string, file: string, start: number, stop: number) => invoke<string>("binlog_flashback", { sessionId, file, start, stop }),
   engineList: (sessionId: string) => invoke<Engine[]>("engine_list", { sessionId }),
+  diagSlowLog: (sessionId: string) => invoke<SlowLog>("diag_slow_log", { sessionId }),
+  diagDeadlock: (sessionId: string) => invoke<Deadlock | null>("diag_deadlock", { sessionId }),
+  diagEvents: (sessionId: string) => invoke<Events>("diag_events", { sessionId }),
+  diagEventSql: (schema: string, name: string, action: "enable" | "disable" | "scheduler") => invoke<string>("diag_event_sql", { schema, name, action }),
+  storageSizes: (sessionId: string, schema: string | null) => invoke<TableSize[]>("storage_sizes", { sessionId, schema }),
+  storageHealth: (sessionId: string, schema: string | null) => invoke<Health>("storage_health", { sessionId, schema }),
+  storageIndexSql: (sessionId: string, schema: string, table: string, index: string, action: "ignore" | "drop") =>
+    invoke<string>("storage_index_sql", { sessionId, schema, table, index, action }),
   listPlugins: (sessionId: string) => invoke<Plugin[]>("list_plugins", { sessionId }),
   pluginInstallSql: (name: string, library: string) => invoke<string>("plugin_install_sql", { name, library }),
   pluginInstall: (sessionId: string, name: string, library: string) => invoke<void>("plugin_install", { sessionId, name, library }),

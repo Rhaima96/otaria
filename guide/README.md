@@ -7,7 +7,7 @@ Otaria is a desktop client built for MariaDB. It also connects to MySQL 5.7 to 8
 3. [Browsing and editing data](browsing.md): object tree, data grid, JSON, table designer
 4. [SQL editor](sql-editor.md): running scripts, results, EXPLAIN ANALYZE, history
 5. [MariaDB features](mariadb-features.md): system-versioned tables, sequences, vectors
-6. [Server administration](administration.md): processes, variables, users, replication, Galera, binlog
+6. [Server administration](administration.md): processes, variables, users, replication, Galera, binlog, space and index health, slow queries, deadlocks, events
 7. [Import, export and compare](transfer.md): CSV, JSON, Excel, SQL, copy between servers, schema compare, ER diagrams
 
 ## Keyboard shortcuts

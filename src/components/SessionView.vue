@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { defineAsyncComponent, onMounted, onUnmounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { Activity, Cog, FileCode, Gauge, Info, ListPlus, Lock, LockOpen, Plus, Puzzle, ScrollText, Share2, SlidersHorizontal, TableProperties, TriangleAlert, Users, X } from "lucide-vue-next";
+import { Activity, Cog, Stethoscope, FileCode, Gauge, HardDrive, Info, ListPlus, Lock, LockOpen, Plus, Puzzle, ScrollText, Share2, SlidersHorizontal, TableProperties, TriangleAlert, Users, X } from "lucide-vue-next";
 import CompareDialog from "@/components/CompareDialog.vue";
 import DiagramDialog from "@/components/DiagramDialog.vue";
 import ObjectPalette from "@/components/ObjectPalette.vue";
@@ -12,6 +12,8 @@ const SqlEditor = defineAsyncComponent(() => import("@/components/SqlEditor.vue"
 import PluginsView from "@/components/PluginsView.vue";
 import EnginesView from "@/components/EnginesView.vue";
 import BinlogView from "@/components/BinlogView.vue";
+import StorageView from "@/components/StorageView.vue";
+import DiagnosticsView from "@/components/DiagnosticsView.vue";
 import ReplicationView from "@/components/ReplicationView.vue";
 import ProcessesView from "@/components/ProcessesView.vue";
 import StatusView from "@/components/StatusView.vue";
@@ -131,8 +133,8 @@ function dropped(id: string) {
 }
 
 /** Server screens, one tab each (MariaDB-only parts are hidden inside each screen). */
-type Admin = "processes" | "variables" | "status" | "users" | "engines" | "plugins" | "replication" | "binlog";
-const adminViews = { processes: { icon: Activity, view: ProcessesView }, variables: { icon: SlidersHorizontal, view: VariablesView }, status: { icon: Gauge, view: StatusView }, users: { icon: Users, view: UsersView }, engines: { icon: Cog, view: EnginesView }, plugins: { icon: Puzzle, view: PluginsView }, replication: { icon: Share2, view: ReplicationView }, binlog: { icon: ScrollText, view: BinlogView } };
+type Admin = "processes" | "variables" | "status" | "users" | "engines" | "plugins" | "replication" | "binlog" | "storage" | "diagnostics";
+const adminViews = { processes: { icon: Activity, view: ProcessesView }, variables: { icon: SlidersHorizontal, view: VariablesView }, status: { icon: Gauge, view: StatusView }, users: { icon: Users, view: UsersView }, engines: { icon: Cog, view: EnginesView }, plugins: { icon: Puzzle, view: PluginsView }, replication: { icon: Share2, view: ReplicationView }, binlog: { icon: ScrollText, view: BinlogView }, storage: { icon: HardDrive, view: StorageView }, diagnostics: { icon: Stethoscope, view: DiagnosticsView } };
 const adminList = Object.keys(adminViews) as Admin[];
 
 function openAdmin(a: Admin) {

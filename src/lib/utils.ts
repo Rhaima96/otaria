@@ -12,3 +12,9 @@ export function versionAtLeast(version: string, min: [number, number, number]): 
   for (let i = 0; i < 3; i++) if ((v[i] ?? 0) !== min[i]) return (v[i] ?? 0) > min[i];
   return true;
 }
+
+/** Byte count in the locale's unit format: kB up to 1 MB, then MB, then GB (binary multiples). */
+export function formatBytes(n: number, locale: string): string {
+  const [unit, div] = n >= 1024 ** 3 ? ["gigabyte", 1024 ** 3] : n >= 1024 ** 2 ? ["megabyte", 1024 ** 2] : ["kilobyte", 1024];
+  return new Intl.NumberFormat(locale, { style: "unit", unit: unit as string, maximumFractionDigits: 1 }).format(n / (div as number));
+}

@@ -4,6 +4,7 @@ mod browse;
 mod db;
 mod compare;
 mod designer;
+mod diagnostics;
 mod diagram;
 mod edit;
 mod error;
@@ -13,6 +14,7 @@ mod query;
 mod replication;
 mod sequence;
 mod ssh;
+mod storage;
 mod transfer;
 mod users;
 mod vector;
@@ -426,6 +428,45 @@ async fn replication_sql(state: State<'_, AppState>, session_id: String, name: S
 #[tauri::command]
 async fn replication_apply(state: State<'_, AppState>, session_id: String, name: String, action: replication::Action) -> AppResult<()> {
     designer::run(&pool(&state, &session_id).await?, &replication::statements(&name, &action, false, dialect(&state, &session_id).await?)?).await
+}
+
+#[tauri::command]
+async fn diag_slow_log(state: State<'_, AppState>, session_id: String) -> AppResult<diagnostics::SlowLog> {
+    diagnostics::slow_log(&pool(&state, &session_id).await?).await
+}
+
+#[tauri::command]
+async fn diag_deadlock(state: State<'_, AppState>, session_id: String) -> AppResult<Option<diagnostics::Deadlock>> {
+    diagnostics::deadlock(&pool(&state, &session_id).await?).await
+}
+
+#[tauri::command]
+async fn diag_events(state: State<'_, AppState>, session_id: String) -> AppResult<diagnostics::Events> {
+    diagnostics::events(&pool(&state, &session_id).await?).await
+}
+
+#[tauri::command]
+fn diag_event_sql(schema: String, name: String, action: String) -> AppResult<String> {
+    diagnostics::event_sql(&schema, &name, &action)
+}
+
+#[tauri::command]
+async fn storage_sizes(state: State<'_, AppState>, session_id: String, schema: Option<String>) -> AppResult<Vec<storage::TableSize>> {
+    storage::sizes(&pool(&state, &session_id).await?, schema.as_deref()).await
+}
+
+#[tauri::command]
+async fn storage_health(state: State<'_, AppState>, session_id: String, schema: Option<String>) -> AppResult<storage::Health> {
+    let (mariadb, version) = match state.sessions.lock().await.get(&session_id) {
+        Some(s) => (s.info.is_mariadb, s.info.version.clone()),
+        None => return Err(AppError::new("SESSION_NOT_FOUND", session_id)),
+    };
+    storage::health(&pool(&state, &session_id).await?, schema.as_deref(), mariadb, &version).await
+}
+
+#[tauri::command]
+async fn storage_index_sql(state: State<'_, AppState>, session_id: String, schema: String, table: String, index: String, action: String) -> AppResult<String> {
+    storage::index_sql(&schema, &table, &index, &action, is_mariadb(&state, &session_id).await?)
 }
 
 #[tauri::command]
@@ -870,6 +911,13 @@ pub fn run() {
             vector_columns,
             vector_search,
             engine_list,
+            diag_slow_log,
+            diag_deadlock,
+            diag_events,
+            diag_event_sql,
+            storage_sizes,
+            storage_health,
+            storage_index_sql,
             replication_state,
             replication_sql,
             replication_apply,

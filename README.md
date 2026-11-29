@@ -50,6 +50,8 @@ Most SQL clients are built for many databases at once and show MariaDB as if it 
 - **Find anything** with `Mod+P`: tables, columns, routine bodies.
 - **Import and export** SQL and CSV, **compare** two databases (even on different servers) and get a migration script, **ER diagram** as SVG, PNG or Mermaid.
 - **Server administration**: users and roles, processes, status, variables, engines, plugins.
+- **Space and index health**: table sizes, duplicate and covered indexes, indexes never used (MariaDB `userstat`), with a safe "ignore first, drop later" path.
+- **Diagnostics**: slow query log, the latest deadlock explained transaction by transaction, scheduled events and the scheduler state.
 
 ![ER diagram of a database](guide/images/er-diagram.png)
 
