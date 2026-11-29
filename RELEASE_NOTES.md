@@ -1,8 +1,8 @@
 What's new
 
-- The object tree follows the SQL editor: a CREATE, DROP, ALTER or RENAME run from a query tab refreshes the tree and the autocomplete.
-- Dropping a database from the editor removes it from the tree cleanly, even when it was expanded.
-- The Windows installer shows the Otaria icon.
+- Space and indexes: the size of every table (data, indexes, free space), and index health: duplicate indexes, indexes covered by a longer one, and indexes never used, counted by MariaDB's user statistics (userstat). Ignore an index first (IGNORED), then drop it if nothing slows down.
+- Diagnostics: the slow query log (slowest first, with rows examined and one click to analyze a statement), the latest InnoDB deadlock explained transaction by transaction, and scheduled events with the event scheduler state.
+- Every change from these screens opens in the SQL editor: nothing runs until you run it.
 
 Install
 
