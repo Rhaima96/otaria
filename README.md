@@ -21,6 +21,7 @@ English, Français, Español, Italiano, Deutsch
 ![Time travel: a system-versioned table read "as of" a past date](guide/images/time-travel-as-of.png)
 
 > **As seen on mariadb.org:** [Meet Otaria: the MariaDB client that stops treating MariaDB like MySQL](https://mariadb.org/meet-otaria-the-mariadb-client-that-stops-treating-mariadb-like-mysql/).
+> Listed on the [MariaDB Ecosystem Hub](https://ecohub.mariadb.org/database-management/otaria), with the MariaDB Contributor badge.
 > Two talks at **MariaDB Day Brussels**, 30 January 2027: Otaria, and MariaDB Vector.
 
 ## Why Otaria
